@@ -38,9 +38,20 @@ void dev::DevectorApp::Init(const std::string& _rom_fdd_recPath)
 	WindowsInit();
 	SchedulingInit();
 	if (!_rom_fdd_recPath.empty()){
+		// The file from the command line takes precedence over the history:
+		// the recently used fdd image must not be auto-mounted here, because
+		// the auto boot of the fdd resets the hardware (which wipes the RAM
+		// where the rom/fdd/rec from the command line has just been loaded).
 		Load(_rom_fdd_recPath);
 	}
-	else { // run the bootrom if no filepath provided in the command line
+	else {
+		// mount the recently used fdd image if the option is enabled
+		if (m_mountRecentFddImg)
+		{
+			m_scheduler.AddSignal({dev::Signals::LOAD_RECENT_FDD_IMG});
+		}
+
+		// run the bootrom if no filepath provided in the command line
 		m_hardwareP->Request(Hardware::Req::RUN);
 	}
 
@@ -115,11 +126,9 @@ void dev::DevectorApp::SettingsInit()
 
 	RecentFilesInit();
 
-	m_mountRecentFddImg = GetSettingsBool("mountRecentFddImg", true);
-	if (m_mountRecentFddImg)
-	{
-		m_scheduler.AddSignal({dev::Signals::LOAD_RECENT_FDD_IMG});
-	}
+	// The signal that mounts the recently used fdd image is queued in Init(),
+	// because it must not be queued when a file is passed in the command line.
+	m_mountRecentFddImg = GetSettingsBool("m_mountRecentFddImg", true);
 
 	SettingsInitDisplayShaders();
 	SettingsInitMemDisplayShaders();

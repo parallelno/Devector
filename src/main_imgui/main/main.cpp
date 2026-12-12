@@ -39,7 +39,7 @@ int main(int argc, char** argv)
 		dev::ArgsParser argsParser(argc, argv,
 			"This is an emulator of the Soviet personal computer Vector06C. It has built-in debugger functionality.");
 
-		auto settingsPath = argsParser.GetString("settingsPath",
+		settingsPath = argsParser.GetString("settingsPath",
 			"The path to the settings.", false, executableDir + "settings.json");
 
 		rom_fdd_recPath = argsParser.GetString("path",
