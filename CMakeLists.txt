@@ -52,10 +52,13 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(libtinyfiledialogs)
 
 # LuaJIT
+# The upstream repository stopped publishing tags (v2.1.0-beta3 is gone),
+# so the release commit is referenced by its SHA. It's reachable from the
+# v2.1 branch, which keeps the FetchContent clone stable.
 FetchContent_Declare(
   LuaJIT
   GIT_REPOSITORY https://github.com/LuaJIT/LuaJIT.git
-  GIT_TAG v2.1.0-beta3
+  GIT_TAG 8271c643c21d1b2f344e339f559f2de6f3663191 # v2.1.0-beta3
 )
 FetchContent_MakeAvailable(LuaJIT)
 FetchContent_GetProperties(LuaJIT)
