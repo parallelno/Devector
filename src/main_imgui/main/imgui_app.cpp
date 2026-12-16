@@ -87,6 +87,16 @@ dev::ImGuiApp::ImGuiApp(
 	}
 
 	SDL_SetWindowPosition(m_window, m_posX, m_posY);
+
+	// The window is created on the display it happens to start on (usually the primary one),
+	// so moving it to the saved position may cross a display with a different DPI scale.
+	// A DPI change resizes the non-client frame (the title bar and the borders) while the
+	// outer window rect stays the same, which shifts the client area and reduces its size.
+	// Re-apply the saved client position and size here, otherwise the window moves and
+	// becomes smaller on every start (they are stored back to the settings).
+	SDL_SetWindowSize(m_window, m_width, m_height);
+	SDL_SetWindowPosition(m_window, m_posX, m_posY);
+
 	m_gl_context = SDL_GL_CreateContext(m_window);
 	SDL_GL_MakeCurrent(m_window, m_gl_context);
 	SDL_GL_SetSwapInterval(1); // Enable vsync
