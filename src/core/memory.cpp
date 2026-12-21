@@ -22,9 +22,22 @@ dev::Memory::Memory(const std::string& _pathBootData, const std::string& _pathRa
 
 dev::Memory::~Memory()
 {
-	// store RamDisk
+	SaveRamDisk();
+}
+
+// store RamDisk
+void dev::Memory::SaveRamDisk()
+{
 	RamDiskData ramDiskData(m_ram.begin() + MEMORY_MAIN_LEN, m_ram.end());
 	dev::SaveFile(dev::GetExecutableDir() + m_pathRamDiskData, ramDiskData, true);
+}
+
+// erase the RamDisk data in memory and in the file
+void dev::Memory::ClearRamDisk()
+{
+	std::fill(m_ram.begin() + MEMORY_MAIN_LEN, m_ram.end(), 0);
+	SaveRamDisk();
+	dev::Log("RAM disk data erased");
 }
 void dev::Memory::Init()
 {

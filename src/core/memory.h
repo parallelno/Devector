@@ -184,6 +184,7 @@ namespace dev
 		auto GetMappingsP() const -> const Mapping* { return m_mappings; };
 		void SetRamDiskMode(uint8_t _diskIdx, uint8_t _data);
 		void InitRamDiskMapping();
+		void ClearRamDisk();
 		void SetMemType(const MemType _memType);
 		void SetRam(const Addr _addr, const std::vector<uint8_t>& _data);
 		void SetByteGlobal(const GlobalAddr _addr, const uint8_t _data);
@@ -192,6 +193,7 @@ namespace dev
 		inline void DebugInit() { m_state.debug.Init(); };
 
 	private:
+		void SaveRamDisk();
 
 		Ram m_ram;
 		Rom m_rom;

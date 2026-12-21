@@ -107,6 +107,9 @@ namespace dev
 		};
 		LoadingRes m_loadingRes; // loading resource info
 
+		const char* POPUP_ERASE_RAM_DISK = "Erase RAM Disk";
+		bool m_eraseRamDiskPopupRequested = false;
+
 		// windows
 		std::unique_ptr <dev::Hardware> m_hardwareP;
 		std::unique_ptr <dev::Debugger> m_debuggerP;
@@ -208,6 +211,7 @@ namespace dev
 			dev::Scheduler::SignalData _data = std::nullopt);
 		static bool EventFilter(void* _userdata, SDL_Event* _event);
 		void DrawSaveDiscardFddPopup();
+		void DrawEraseRamDiskPopup();
 		void CheckMountedFdd();
 		void SaveDiscardFdd();
 		void SaveUpdatedFdd();

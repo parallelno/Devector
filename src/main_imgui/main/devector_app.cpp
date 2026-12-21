@@ -286,6 +286,8 @@ void dev::DevectorApp::Update()
 
 	MainMenuUpdate();
 
+	DrawEraseRamDiskPopup();
+
 	DebugAttach();
 
 	LoadingResStatusHandling();
@@ -392,6 +394,13 @@ void dev::DevectorApp::MainMenuUpdate()
 					LoadingRes::State::CHECK_MOUNTED,
 					LoadingRes::Type::SAVE_REC_FILE_DIALOG,
 					FileType::REC);
+			}
+
+			ImGui::Separator();
+
+			if (ImGui::MenuItem("Erase RAM Disk"))
+			{
+				m_eraseRamDiskPopupRequested = true;
 			}
 
 			ImGui::Separator();
@@ -770,6 +779,44 @@ void dev::DevectorApp::DrawSaveDiscardFddPopup()
 			m_loadingRes.state = doNotAskAgain ? LoadingRes::State::ALWAYS_DISCARD : LoadingRes::State::DISCARD;
 			ImGui::CloseCurrentPopup();
 		}
+		ImGui::EndPopup();
+	}
+}
+
+// Popup. Confirm the RAM disk erasure
+void dev::DevectorApp::DrawEraseRamDiskPopup()
+{
+	if (m_eraseRamDiskPopupRequested)
+	{
+		m_eraseRamDiskPopupRequested = false;
+		ImGui::OpenPopup(POPUP_ERASE_RAM_DISK);
+	}
+
+	// Always center this window when appearing
+	ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (ImGui::BeginPopupModal(
+		POPUP_ERASE_RAM_DISK, NULL,
+		ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::Text("Erase the RAM disk data?");
+		ImGui::Text("The RAM disk in memory and in the data file will be erased:");
+		ImGui::Text("%s", m_ramDiskDataPath.c_str());
+
+		ImGui::Separator();
+
+		if (ImGui::Button("Erase", ImVec2(120, 0)))
+		{
+			m_hardwareP->Request(Hardware::Req::CLEAR_RAM_DISK);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel", ImVec2(120, 0)))
+		{
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SetItemDefaultFocus();
+
 		ImGui::EndPopup();
 	}
 }

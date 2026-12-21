@@ -422,6 +422,10 @@ void dev::Hardware::ReqHandling(const std::chrono::duration<int64_t, std::nano> 
 		m_memory.SetByteGlobal(dataJ["addr"], dataJ["data"]);
 		break;
 
+	case Req::CLEAR_RAM_DISK:
+		m_memory.ClearRamDisk();
+		break;
+
 	case Req::SET_CPU_SPEED:
 	{
 		int speed = dataJ["speed"];
