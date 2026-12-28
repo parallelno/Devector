@@ -165,15 +165,42 @@ public:
 };
 
 
+class TurboSound
+{
+    SoundAY8910 chips[2];
+    int selected = 0;
+
+public:
+    void Reset()
+    {
+        for (auto& chip : chips) chip.Reset();
+        selected = 0;
+    }
+
+    void Write(int addr, int val)
+    {
+        if (addr == 1 && (val == 0xfe || val == 0xff)) {
+            selected = val & 1;
+            return;
+        }
+        chips[selected].Write(addr, val);
+    }
+
+    int Read(int addr) { return chips[selected].Read(addr); }
+
+    float Clock() { return chips[0].Clock() + chips[1].Clock(); }
+};
+
+
 class AYWrapper
 {
 private:
-    SoundAY8910& ay;
+    TurboSound& ay;
     float last;
     int ayAccu;
 
 public:
-    AYWrapper(SoundAY8910& _ay) : ay(_ay)
+    AYWrapper(TurboSound& _ay) : ay(_ay)
     {
         Init();
     }
@@ -181,6 +208,7 @@ public:
     void Reset()
     {
         ay.Reset();
+        Init();
     }
 
     void Init()

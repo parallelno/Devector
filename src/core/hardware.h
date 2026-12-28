@@ -32,7 +32,7 @@ namespace dev
 		IO m_io;
 		Display m_display;
 		TimerI8253 m_timer;
-		SoundAY8910 m_ay;
+		TurboSound m_ay;
 		AYWrapper m_aywrapper;
 		Audio m_audio;
 		Fdc1793 m_fdc;

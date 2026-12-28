@@ -10,7 +10,9 @@ Devector is a multi-platform emulator of a Soviet personal computer Vector06c. I
 - Debugging functionality
 - FDD support
 - Up to 8 RAM Disk support
-- AY & bipper & 3-channel timer support
+- TurboSound (dual AY-3-8910), beeper, and 3-channel timer support
+  - Write `0xFE` or `0xFF` to port `0x15` to select the first (reset default) or second chip. Both play simultaneously.
+  - Write `0x00`–`0x0F` to port `0x15` to select a register, then read or write data on port `0x14`. Each chip retains its register selection.
 - Recording a playback with options to store, load, and play it
 
 ## Usage

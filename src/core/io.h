@@ -121,7 +121,7 @@ namespace dev
 		Keyboard& m_keyboard;
 		Memory& m_memory;
 		TimerI8253& m_timer;
-		SoundAY8910& m_ay;
+		TurboSound& m_ay;
 		Fdc1793& m_fdc;
 
 		int m_outCommitTime = OUT_COMMIT_TIME;
@@ -132,7 +132,7 @@ namespace dev
 		auto PortInHandling(uint8_t _port) -> uint8_t;
 
 	public:
-		IO(Keyboard& _keyboard, Memory& _memory, TimerI8253& _timer, SoundAY8910& _ay, Fdc1793& _fdc);
+		IO(Keyboard& _keyboard, Memory& _memory, TimerI8253& _timer, TurboSound& _ay, Fdc1793& _fdc);
 		void Init();
 		auto PortIn(uint8_t _port) -> uint8_t;
 		void PortOut(uint8_t _port, uint8_t _value);

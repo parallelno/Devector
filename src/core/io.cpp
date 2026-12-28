@@ -34,7 +34,7 @@
 #define PALLETE_HI		m_state.palette.hi
 
 dev::IO::IO(Keyboard& _keyboard, Memory& _memory, TimerI8253& _timer,
-	SoundAY8910& _ay, Fdc1793& _fdc)
+	TurboSound& _ay, Fdc1793& _fdc)
 	:
 	m_keyboard(_keyboard), m_memory(_memory), m_timer(_timer),
 	m_ay(_ay), m_fdc(_fdc)
