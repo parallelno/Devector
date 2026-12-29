@@ -36,7 +36,7 @@ void dev::Display::RasterizeActiveArea(const int _rasterizedPixels)
 {
 	int rasterLine = GetRasterLine();
 	int rasterPixel = GetRasterPixel();
-	auto commitTime = m_io.GetOutCommitTimer() > 0 || m_io.GetPaletteCommitTimer() > 0;
+	auto commitTime = m_io.HasPendingOutput();
 
 	bool scrollTime = rasterLine == SCAN_ACTIVE_AREA_TOP && rasterPixel < m_borderLeft + RASTERIZED_PXLS_MAX;
 	if (commitTime || scrollTime)
@@ -53,9 +53,9 @@ void dev::Display::RasterizeActiveArea(const int _rasterizedPixels)
 void dev::Display::RasterizeBorder(const int _rasterizedPixels)
 {
 	int rasterLine = GetRasterLine();
-	auto commitTime = m_io.GetOutCommitTimer() >= 0 || m_io.GetPaletteCommitTimer() >= 0;
+	auto commitTime = m_io.HasPendingOutput();
 
-	if (commitTime || rasterLine == 0 || rasterLine == 311)
+	if (commitTime || rasterLine == m_irqCommitPxl / FRAME_W || rasterLine == FRAME_H - 1)
 	{
 		FillBorderPortHandling(_rasterizedPixels);
 	}
@@ -118,8 +118,8 @@ void dev::Display::FillBorderPortHandling(const int _rasterizedPixels)
 {
 	for (int i = 0; i < _rasterizedPixels; i++)
 	{
-		m_io.TryToCommit(m_io.GetBorderColorIdx());
 		auto color = m_fullPalette[m_io.GetBorderColor()];
+		m_io.TryToCommit(m_io.GetBorderColorIdx());
 
 		m_frameBuffer[m_state.update.framebufferIdx++] = color;
 		int isNewFrame = m_state.update.framebufferIdx / FRAME_LEN;
@@ -184,15 +184,15 @@ void dev::Display::FillActiveArea256PortHandling(const int _rasterizedPixels)
 		}
 
 		auto colorIdx = BytesToColorIdx256(screenBytes, bitIdx);
-		m_io.TryToCommit(colorIdx);
 		auto color = m_fullPalette[m_io.GetColor(colorIdx)];
+		m_io.TryToCommit(colorIdx);
 
 		m_frameBuffer[m_state.update.framebufferIdx++] = color;
 
 		bitIdx -= i % 2;
 		if (bitIdx < 0){
 			bitIdx = 7;
-			screenBytes = GetScreenBytes(rasterLineScrolled, rasterPixel);
+			screenBytes = GetScreenBytes(rasterLineScrolled, GetRasterPixel());
 		}
 	}
 }
@@ -217,15 +217,16 @@ void dev::Display::FillActiveArea512PortHandling(const int _rasterizedPixels)
 		}
 
 		auto colorIdx = BytesToColorIdx512(screenBytes, pxlIdx);
-		m_io.TryToCommit(colorIdx);
 		auto color = m_fullPalette[m_io.GetColor(colorIdx)];
+		// Palette addressing uses all four planes before the 512-mode mask.
+		m_io.TryToCommit(BytesToColorIdx256(screenBytes, pxlIdx >> 1));
 
 		m_frameBuffer[m_state.update.framebufferIdx++] = color;
 
 		pxlIdx--;
 		if (pxlIdx < 0){
 			pxlIdx = 15;
-			screenBytes = GetScreenBytes(rasterLineScrolled, rasterPixel);
+			screenBytes = GetScreenBytes(rasterLineScrolled, GetRasterPixel());
 		}
 	}
 }

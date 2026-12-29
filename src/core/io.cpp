@@ -27,7 +27,7 @@
 
 #define OUT_COMMIT_TIMER			m_state.outCommitTimer
 #define PALLETE_COMMIT_TIMER		m_state.paletteCommitTimer
-#define DISPLAY_MODE_COMMIT_TIMER	m_state.displayModeTimer
+#define PORT_B_TIMER				m_state.portBTimer
 
 #define PALLETE_BYTES	m_state.palette.bytes
 #define PALLETE_LOW		m_state.palette.low
@@ -51,7 +51,7 @@ void dev::IO::Init()
 
 	DISPLAY_MODE = MODE_256;
 
-	OUT_COMMIT_TIMER = PALLETE_COMMIT_TIMER = DISPLAY_MODE_COMMIT_TIMER = 0;
+	OUT_COMMIT_TIMER = PALLETE_COMMIT_TIMER = PORT_B_TIMER = 0;
 	m_state.ruslatHistory = 0;
 }
 
@@ -185,10 +185,10 @@ void dev::IO::PortOutHandling(uint8_t _port, uint8_t _value)
 		m_state.ruslatHistory = (m_state.ruslatHistory<<1) + RUS_LAT;
 		PORT_C = _value;
 		break;
-	case 0x02:
+	case PORT_OUT_DISPLAY_MODE:
 		PORT_B = _value;
-		BRD_COLOR_IDX = PORT_B & 0x0f;
 		REQ_DISPLAY_MODE = (PORT_B & 0x10) != 0;
+		PORT_B_TIMER = BORDER_COMMIT_TIME;
 		break;
 		// Vertical Scrolling
 	case 0x03:
@@ -322,9 +322,6 @@ void dev::IO::PortOut(uint8_t _port, uint8_t _value)
 	case PORT_OUT_BORDER_COLOR3:
 		PALLETE_COMMIT_TIMER = m_paletteCommitTime;
 		break;
-	case PORT_OUT_DISPLAY_MODE:
-		DISPLAY_MODE_COMMIT_TIMER = m_displayModeTime;
-		break;
 	}
 }
 
@@ -344,10 +341,13 @@ void dev::IO::TryToCommit(const uint8_t _colorIdx)
 		}
 	}
 
-	if (DISPLAY_MODE_COMMIT_TIMER > 0) {
-		if (--DISPLAY_MODE_COMMIT_TIMER == 0)
-		{
+	if (PORT_B_TIMER > 0) {
+		--PORT_B_TIMER;
+		if (PORT_B_TIMER == BORDER_COMMIT_TIME - m_displayModeTime) {
 			DISPLAY_MODE = REQ_DISPLAY_MODE;
+		}
+		if (PORT_B_TIMER == 0) {
+			BRD_COLOR_IDX = PORT_B & 0x0f;
 		}
 	}
 }
