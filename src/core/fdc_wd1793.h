@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -79,6 +80,7 @@ namespace dev
 		uint8_t m_irq	= 0;// 0x80: IRQ pending, 0x40: DRQ pending
 		uint8_t m_wait	= 0;// Expiration counter
 		uint8_t m_cmd	= 0;// Last command
+		bool m_type1Busy = false; // latched until the first status or completion poll
 
 		int m_rwLen = 0;	// The length of the transfered data
 

@@ -127,6 +127,7 @@ void dev::Fdc1793::Reset()
 	m_rwLen = 0;
 	m_wait = 0;
 	m_cmd = 0xD0;
+	m_type1Busy = false;
 }
 
 
@@ -137,9 +138,15 @@ uint8_t dev::Fdc1793::Read(Port _reg)
 	switch (_reg)
 	{
 	case Port::STATUS:
-		_reg = static_cast<Port>(m_regs[0]);
-		// If no disk present, set F_NOTREADY
-		if (!m_disk) _reg = static_cast<Port>((int)_reg | F_NOTREADY);
+	{
+		uint8_t status = m_regs[0];
+		if (!m_disk) status |= F_NOTREADY;
+		// Head movement is instantaneous here, but loaders poll for both
+		// edges of BUSY. Like Emu80, report it on the first type I poll.
+		if (m_type1Busy) {
+			status |= F_BUSY;
+			m_type1Busy = false;
+		}
 		if ((m_cmd < 0x80) || (m_cmd == 0xD0))
 		{
 			// Keep flipping F_INDEX bit as the disk rotates (Sam Coupe)
@@ -150,7 +157,8 @@ uint8_t dev::Fdc1793::Read(Port _reg)
 			// When reading status, clear all bits but F_BUSY and F_NOTREADY
 			m_regs[0] &= F_BUSY | F_NOTREADY | F_READONLY | F_DRQ;
 		}
-		return((int)_reg);
+		return status;
+	}
 	case Port::TRACK: [[fallthrough]];
 	case Port::SECTOR:
 		return(m_regs[(int)_reg]); // Return track/sector numbers
@@ -174,6 +182,7 @@ uint8_t dev::Fdc1793::Read(Port _reg)
 		}
 		return(m_regs[(int)_reg]);
 	case Port::READY:
+		m_type1Busy = false;
 		// After some idling, stop read/write operations
 		if (m_wait)
 			if (!--m_wait)
@@ -205,6 +214,7 @@ uint8_t dev::Fdc1793::Write(const Port _reg, uint8_t _val)
 		{
 			// Reset any executing command
 			m_rwLen = 0;
+			m_type1Busy = false;
 			m_cmd = 0xD0;
 			// Either reset BUSY flag or reset all flags if BUSY=0
 			if (m_regs[0] & F_BUSY)
@@ -221,6 +231,7 @@ uint8_t dev::Fdc1793::Write(const Port _reg, uint8_t _val)
 		 // Reset status register
 		m_regs[0] = 0x00;
 		m_cmd = _val;
+		m_type1Busy = _val < 0x80;
 		// hadling the rest commands
 		switch (_val & 0xF0)
 		{
