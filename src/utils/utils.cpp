@@ -6,6 +6,7 @@
 #ifdef _WIN32
 	#include <windows.h>
 #else
+	#include <climits>
 	#include <unistd.h>
 #endif
 
